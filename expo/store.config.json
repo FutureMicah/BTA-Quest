@@ -1,0 +1,32 @@
+{
+  "configVersion": 0,
+  "apple": {
+    "info": {
+      "en-US": {
+        "title": "BlackTrade Quest",
+        "subtitle": "Winners board with privacy",
+        "description": "See who is winning, with every name shared only by choice.\n\nBlackTrade Quest features a winners board built around consent. A winner appears on the public list only after choosing to be listed, and only the details they agree to share are shown.\n\nUntil winners opt in, the board stays empty and tells you so plainly. Nothing is exposed by default.\n\nOpen the app to check the board and see who has stepped into the spotlight.",
+        "keywords": [
+          "leaderboard",
+          "consent",
+          "results",
+          "rankings",
+          "players",
+          "contest",
+          "public",
+          "list"
+        ],
+        "promoText": ""
+      }
+    }
+  },
+  "play": {
+    "info": {
+      "en-US": {
+        "title": "BlackTrade Quest",
+        "shortDescription": "A consent-based winners board: only players who opt in are listed.",
+        "fullDescription": "BlackTrade Quest gives you a winners board built around player consent. Winners are listed publicly only after they choose to appear, and only the details they have agreed to share are visible.\n\nWhen nobody has opted in yet, the board says so clearly with a short message that no public winners are listed. Names show up as winners decide to join the list, so nothing is published by default.\n\nThe layout is simple. Open the app and the board is right there, with no clutter between you and the results. It is a straightforward way to see who is on the public list while respecting each person's privacy choices.\n\nIf you care about how personal details are handled, this approach keeps control with the player. A winner decides whether to be seen, and the public list reflects only those decisions.\n\nOpen the app to check the current winners list and see who has chosen to be featured."
+      }
+    }
+  }
+}
