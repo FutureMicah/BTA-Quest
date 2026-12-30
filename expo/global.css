@@ -10,7 +10,7 @@
     --foreground: 0 0 0;
     --card: 255 255 255;
     --card-foreground: 0 0 0;
-    --primary: 0 64 221;
+    --primary: 93 55 184;
     --primary-foreground: 255 255 255;
     --secondary: 229 229 234;
     --secondary-foreground: 0 0 0;
@@ -27,8 +27,8 @@
     --foreground: 255 255 255;
     --card: 28 28 30;
     --card-foreground: 255 255 255;
-    --primary: 64 156 255;
-    --primary-foreground: 0 0 0;
+    --primary: 188 151 255;
+    --primary-foreground: 16 9 29;
     --secondary: 44 44 46;
     --secondary-foreground: 255 255 255;
     --muted: 44 44 46;
