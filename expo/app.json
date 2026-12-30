@@ -5,7 +5,7 @@
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "userInterfaceStyle": "automatic",
+    "userInterfaceStyle": "dark",
     "scheme": "pef8d51b23c404611b4802c0de425a824",
     "platforms": ["ios", "android", "web"],
     "ios": {
