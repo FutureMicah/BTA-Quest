@@ -73,6 +73,8 @@
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
+  --color-success: var(--success);
+  --shadow-nav: var(--shadow-nav);
 }
 
 :root {
@@ -109,13 +111,22 @@
   --sidebar-accent-foreground: oklch(0.208 0.042 265.755);
   --sidebar-border: oklch(0.929 0.013 255.508);
   --sidebar-ring: oklch(0.704 0.04 256.788);
+  --success: oklch(0.8 0.19 150);
+  --shadow-nav: 0 18px 40px -12px oklch(0 0 0 / 0.8);
+  /* Tinted feature cards and avatar-style rings, after the reference screenshot. */
+  --gradient-ember: linear-gradient(160deg, oklch(0.3 0.09 20), oklch(0.17 0.035 20));
+  --gradient-plum: linear-gradient(160deg, oklch(0.3 0.1 340), oklch(0.17 0.04 340));
+  --gradient-violet: linear-gradient(160deg, oklch(0.33 0.11 295), oklch(0.18 0.045 295));
+  --gradient-ink: linear-gradient(160deg, oklch(0.28 0.05 260), oklch(0.17 0.02 260));
+  --gradient-ring-warm: linear-gradient(135deg, oklch(0.75 0.17 55), oklch(0.65 0.22 25));
+  --gradient-ring-cool: linear-gradient(135deg, oklch(0.76 0.14 300), oklch(0.55 0.2 275));
 }
 
 .dark {
   color-scheme: dark;
-  --background: oklch(0.13 0.004 285);
+  --background: oklch(0.07 0 0);
   --foreground: oklch(0.985 0 0);
-  --card: oklch(0.2 0.006 285);
+  --card: oklch(0.19 0.003 285);
   --card-foreground: oklch(0.985 0 0);
   --popover: var(--card);
   --popover-foreground: var(--card-foreground);
@@ -128,7 +139,7 @@
   --accent: oklch(0.27 0.006 285);
   --accent-foreground: oklch(0.985 0 0);
   --destructive: oklch(0.704 0.191 22.216);
-  --destructive-foreground: oklch(0.13 0.004 285);
+  --destructive-foreground: oklch(0.07 0 0);
   --border: oklch(0.3 0.006 285);
   --input: oklch(0.3 0.006 285);
   --ring: oklch(0.76 0.14 300);
@@ -145,6 +156,15 @@
   --sidebar-accent-foreground: oklch(0.985 0 0);
   --sidebar-border: oklch(0.3 0.006 285);
   --sidebar-ring: oklch(0.76 0.14 300);
+  --success: oklch(0.8 0.19 150);
+  --shadow-nav: 0 18px 40px -12px oklch(0 0 0 / 0.8);
+  /* Tinted feature cards and avatar-style rings, after the reference screenshot. */
+  --gradient-ember: linear-gradient(160deg, oklch(0.3 0.09 20), oklch(0.17 0.035 20));
+  --gradient-plum: linear-gradient(160deg, oklch(0.3 0.1 340), oklch(0.17 0.04 340));
+  --gradient-violet: linear-gradient(160deg, oklch(0.33 0.11 295), oklch(0.18 0.045 295));
+  --gradient-ink: linear-gradient(160deg, oklch(0.28 0.05 260), oklch(0.17 0.02 260));
+  --gradient-ring-warm: linear-gradient(135deg, oklch(0.75 0.17 55), oklch(0.65 0.22 25));
+  --gradient-ring-cool: linear-gradient(135deg, oklch(0.76 0.14 300), oklch(0.55 0.2 275));
 }
 
 @layer base {
@@ -156,4 +176,23 @@
     background-color: var(--color-background);
     color: var(--color-foreground);
   }
+}
+
+@utility tint-ember {
+  background-image: var(--gradient-ember);
+}
+@utility tint-plum {
+  background-image: var(--gradient-plum);
+}
+@utility tint-violet {
+  background-image: var(--gradient-violet);
+}
+@utility tint-ink {
+  background-image: var(--gradient-ink);
+}
+@utility ring-warm {
+  background-image: var(--gradient-ring-warm);
+}
+@utility ring-cool {
+  background-image: var(--gradient-ring-cool);
 }

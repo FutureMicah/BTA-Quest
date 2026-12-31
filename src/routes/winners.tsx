@@ -28,14 +28,18 @@ function winDate(iso: string): string {
 
 function Winners() {
   return (
-    <main className="mx-auto max-w-3xl px-4 pt-12 pb-20 sm:px-6 sm:pt-16">
-      <p className="text-sm font-semibold tracking-wider text-primary uppercase">Consent only</p>
-      <h1 className="mt-3 text-4xl font-extrabold tracking-tight sm:text-5xl">Past winners</h1>
+    <main className="mx-auto max-w-3xl px-3 pt-2 pb-10 sm:px-6">
+      <div className="px-2 pt-4 sm:px-0">
+        <h1 className="text-4xl font-extrabold tracking-tight sm:text-5xl">Past winners</h1>
+        <p className="mt-1 text-sm text-muted-foreground">Listed only with their consent</p>
+      </div>
 
       {publicWinners.length === 0 ? (
-        <div className="mt-10 flex flex-col items-center rounded-3xl bg-card px-6 py-14 text-center">
-          <span className="flex size-18 items-center justify-center rounded-full bg-secondary text-primary">
-            <Trophy aria-hidden className="size-8" />
+        <div className="mt-6 flex flex-col items-center rounded-[2rem] bg-card px-6 py-14 text-center">
+          <span className="ring-cool flex size-20 rounded-full p-[3px]">
+            <span className="flex size-full items-center justify-center rounded-full bg-card text-primary">
+              <Trophy aria-hidden className="size-8" />
+            </span>
           </span>
           <h2 className="mt-5 text-2xl font-bold">No public winners yet</h2>
           <p className="mt-2 max-w-sm text-sm leading-6 text-muted-foreground">
@@ -44,7 +48,7 @@ function Winners() {
           </p>
         </div>
       ) : (
-        <ul className="mt-10 divide-y divide-border rounded-3xl bg-card px-5">
+        <ul className="mt-6 divide-y divide-border rounded-[2rem] bg-card px-5">
           {publicWinners.map((winner) => (
             <li key={winner.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 py-4">
               <div className="min-w-0">
@@ -60,7 +64,7 @@ function Winners() {
         </ul>
       )}
 
-      <section className="mt-10 rounded-3xl bg-card p-6">
+      <section className="mt-3 rounded-[2rem] bg-card p-6">
         <h2 className="flex items-center gap-2 font-semibold">
           <LockKeyhole aria-hidden className="size-4 shrink-0 text-primary" />
           Only consented details are public
