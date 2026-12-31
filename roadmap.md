@@ -1,5 +1,7 @@
 # Open tasks
 
+- Website (`src/routes/index.tsx`, `src/routes/winners.tsx`): the giveaway page and the public past winners page are live, reading the same campaign definition as the phone. Sign-up, entry and the account area on the website are not built: they need Lovable Cloud accounts, not device-only storage.
+
 - Add the admin screen that records a win and creates a one-use private approval link, and show only opted-in winners on the public screen. The backend web app is scaffolded; waiting on Lovable Cloud, which could not be enabled because the workspace has no remaining credits.
 
 ## In progress: the entrant slice (phone app)

@@ -28,3 +28,7 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+
+- The website and the phone app share one campaign definition: `src/lib/campaign.ts` re-exports `expo/lib/quest/campaign.ts` and its types. Why: a requirement must never differ between the two surfaces.
