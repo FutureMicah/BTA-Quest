@@ -223,7 +223,7 @@ export function QuestHero({
                   : {
                       minWidth: 0,
                       // The middle label is the longest ("Entries close"), so its column is a little wider.
-                      flex: index === 1 ? 1.3 : 1,
+                      flex: index === 1 ? 1.45 : 1,
                       borderLeftWidth: StyleSheet.hairlineWidth,
                       borderLeftColor: "rgba(255,255,255,0.18)",
                       paddingLeft: 8,
@@ -234,7 +234,7 @@ export function QuestHero({
               <View style={{ minHeight: 13, justifyContent: "center" }}>
                 <Text
                   numberOfLines={1}
-                  className="text-[8.5px] font-bold uppercase tracking-[0.1px] text-[#b0a6c6]"
+                  className="text-[8px] font-bold uppercase tracking-[0px] text-[#b0a6c6]"
                 >
                   {fact.label}
                 </Text>
