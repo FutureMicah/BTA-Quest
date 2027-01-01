@@ -40,6 +40,12 @@
   --radius-2xl: calc(var(--radius) + 8px);
   --radius-3xl: calc(var(--radius) + 12px);
   --radius-4xl: calc(var(--radius) + 16px);
+  /* The campaign's curvature scale, ported from the phone app: control -> inset -> card -> hero. */
+  --radius-control: 16px;
+  --radius-inset: 20px;
+  --radius-card: 28px;
+  --radius-hero: 36px;
+  --color-gold: var(--gold);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -112,6 +118,8 @@
   --sidebar-border: oklch(0.929 0.013 255.508);
   --sidebar-ring: oklch(0.704 0.04 256.788);
   --success: oklch(0.8 0.19 150);
+  /* The accent that means "this is the action": brushed gold, ported from the phone app. */
+  --gold: oklch(0.845 0.137 84);
   --shadow-nav: 0 18px 40px -12px oklch(0 0 0 / 0.8);
   /* Tinted feature cards and avatar-style rings, after the reference screenshot. */
   --gradient-ember: linear-gradient(160deg, oklch(0.3 0.09 20), oklch(0.17 0.035 20));
@@ -124,39 +132,41 @@
 
 .dark {
   color-scheme: dark;
-  --background: oklch(0.07 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.19 0.003 285);
-  --card-foreground: oklch(0.985 0 0);
+  /* The campaign canvas: near-black with a violet cast, so the glows behind it read as depth. */
+  --background: oklch(0.135 0.035 292);
+  --foreground: oklch(0.985 0.004 300);
+  --card: oklch(0.2 0.035 292);
+  --card-foreground: oklch(0.985 0.004 300);
   --popover: var(--card);
   --popover-foreground: var(--card-foreground);
-  --primary: oklch(0.76 0.14 300);
-  --primary-foreground: oklch(0.16 0.04 300);
-  --secondary: oklch(0.26 0.03 295);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.27 0.006 285);
-  --muted-foreground: oklch(0.71 0.012 285);
-  --accent: oklch(0.27 0.006 285);
-  --accent-foreground: oklch(0.985 0 0);
+  --primary: oklch(0.73 0.166 300.4);
+  --primary-foreground: oklch(0.159 0.049 291.6);
+  --secondary: oklch(0.24 0.032 293);
+  --secondary-foreground: oklch(0.985 0.004 300);
+  --muted: oklch(0.24 0.032 293);
+  --muted-foreground: oklch(0.792 0.036 299.5);
+  --accent: oklch(0.26 0.034 293);
+  --accent-foreground: oklch(0.985 0.004 300);
   --destructive: oklch(0.704 0.191 22.216);
-  --destructive-foreground: oklch(0.07 0 0);
-  --border: oklch(0.3 0.006 285);
-  --input: oklch(0.3 0.006 285);
-  --ring: oklch(0.76 0.14 300);
+  --destructive-foreground: oklch(0.135 0.035 292);
+  --border: oklch(0.3 0.03 293);
+  --input: oklch(0.3 0.03 293);
+  --ring: oklch(0.73 0.166 300.4);
   --chart-1: oklch(0.488 0.243 264.376);
   --chart-2: oklch(0.696 0.17 162.48);
   --chart-3: oklch(0.769 0.188 70.08);
   --chart-4: oklch(0.627 0.265 303.9);
   --chart-5: oklch(0.645 0.246 16.439);
-  --sidebar: oklch(0.2 0.006 285);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.76 0.14 300);
-  --sidebar-primary-foreground: oklch(0.16 0.04 300);
-  --sidebar-accent: oklch(0.27 0.006 285);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(0.3 0.006 285);
-  --sidebar-ring: oklch(0.76 0.14 300);
+  --sidebar: oklch(0.2 0.035 292);
+  --sidebar-foreground: oklch(0.985 0.004 300);
+  --sidebar-primary: oklch(0.73 0.166 300.4);
+  --sidebar-primary-foreground: oklch(0.159 0.049 291.6);
+  --sidebar-accent: oklch(0.26 0.034 293);
+  --sidebar-accent-foreground: oklch(0.985 0.004 300);
+  --sidebar-border: oklch(0.3 0.03 293);
+  --sidebar-ring: oklch(0.73 0.166 300.4);
   --success: oklch(0.8 0.19 150);
+  --gold: oklch(0.845 0.137 84);
   --shadow-nav: 0 18px 40px -12px oklch(0 0 0 / 0.8);
   /* Tinted feature cards and avatar-style rings, after the reference screenshot. */
   --gradient-ember: linear-gradient(160deg, oklch(0.3 0.09 20), oklch(0.17 0.035 20));
@@ -195,4 +205,57 @@
 }
 @utility ring-cool {
   background-image: var(--gradient-ring-cool);
+}
+
+/*
+ * The campaign's own visual language, ported from the phone app (expo/lib/quest/visual.ts): the light, the metal and
+ * the glass. Surfaces are lit from the top-left, so a card reads as a rounded solid rather than a flat plate.
+ */
+@utility q-hero {
+  background-image: linear-gradient(
+    140deg,
+    oklch(0.333 0.143 290.8) 0%,
+    oklch(0.255 0.103 291.9) 38%,
+    oklch(0.186 0.064 293.2) 72%,
+    oklch(0.143 0.039 294.8) 100%
+  );
+}
+@utility q-gold {
+  background-image: linear-gradient(
+    135deg,
+    oklch(0.883 0.117 87.6),
+    oklch(0.817 0.137 81) 48%,
+    oklch(0.748 0.14 76.7)
+  );
+}
+@utility q-violet {
+  background-image: linear-gradient(135deg, oklch(0.67 0.2 296.8), oklch(0.541 0.221 293.2));
+}
+@utility q-action {
+  background-image: linear-gradient(
+    160deg,
+    oklch(0.73 0.166 300.4),
+    oklch(0.584 0.219 293.3) 55%,
+    oklch(0.498 0.22 292)
+  );
+}
+/* The polish on a filled card: light where it faces up, shade where it turns away. */
+@utility q-sheen {
+  background-image: linear-gradient(
+    155deg,
+    oklch(0.99 0.01 300 / 0.1) 0%,
+    oklch(0.99 0.01 300 / 0) 42%,
+    oklch(0.99 0.01 300 / 0) 72%,
+    oklch(0.08 0.02 292 / 0.28) 100%
+  );
+}
+/* The ink a gold capsule carries: dark brown-black, so text on brushed gold stays legible. */
+@utility q-on-gold {
+  color: oklch(0.211 0.037 76.4);
+}
+/* The two soft lights behind every screen: violet from the top, gold from the bottom left. */
+@utility q-wash {
+  background-image:
+    radial-gradient(120% 70% at 78% -8%, oklch(0.574 0.251 288.7 / 0.34), transparent 60%),
+    radial-gradient(90% 55% at 8% 104%, oklch(0.845 0.137 84 / 0.13), transparent 62%);
 }

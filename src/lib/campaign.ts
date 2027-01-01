@@ -1,7 +1,7 @@
 // One campaign definition for the phone app and the website: the phone's file is the source, so a requirement the
 // organizer changes there changes on both.
 export { currentCampaign, missingRequirements, isEntryOpen } from "../../expo/lib/quest/campaign";
-export type { Campaign, CampaignTask, PublicWinner } from "../../expo/lib/quest/types";
+export type { Campaign, CampaignTask, PublicWinner, TaskKind } from "../../expo/lib/quest/types";
 
 import type { Campaign, PublicWinner } from "../../expo/lib/quest/types";
 

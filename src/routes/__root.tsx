@@ -130,12 +130,16 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      <div className="flex min-h-screen flex-col bg-background font-sans text-foreground">
-        <SiteHeader />
-        <div className="flex-1">
-          <Outlet />
+      <div className="relative flex min-h-screen flex-col bg-background font-sans text-foreground">
+        {/* The canvas light: violet from the top, gold low on the left, fixed so it reads as the room, not the page. */}
+        <div aria-hidden className="q-wash pointer-events-none fixed inset-0 z-0" />
+        <div className="relative z-10 flex flex-1 flex-col">
+          <SiteHeader />
+          <div className="flex-1">
+            <Outlet />
+          </div>
+          <SiteFooter />
         </div>
-        <SiteFooter />
         <BottomNav />
       </div>
     </QueryClientProvider>
