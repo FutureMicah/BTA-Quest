@@ -1,31 +1,31 @@
 import { useState } from "react";
-import { Pressable, Share, View } from "react-native";
+import { Pressable, Share, StyleSheet, View } from "react-native";
 import { useRouter } from "expo-router";
 import { SymbolView } from "expo-symbols";
+import { LinearGradient } from "expo-linear-gradient";
 
-import { InfoCard, Pill, ProgressBar, Section } from "@/components/quest/bits";
+import { ProgressRing } from "@/components/native";
+import {
+  DetailRow,
+  Divider,
+  IconTile,
+  InfoCard,
+  Pill,
+  Section,
+  SegmentedRail,
+  Surface,
+} from "@/components/quest/bits";
 import { QuestScreen } from "@/components/quest/screen";
 import { TaskRow } from "@/components/quest/task-row";
 import { Button } from "@/components/ui/Button";
 import { Text } from "@/components/ui/Text";
 import { currentCampaign, futureEligibilityTask } from "@/lib/quest/campaign";
+import { campaignDateTime } from "@/lib/quest/format";
+import { isTaskDone } from "@/lib/quest/progress";
 import { useQuest } from "@/lib/quest/state";
 import { symbolProps } from "@/lib/symbols";
 import { useThemeColors } from "@/lib/theme";
-
-/** A time the organizer sets reads in the campaign's timezone; an unset one says so. */
-function when(iso: string | null): string {
-  if (!iso) return "Not set yet";
-  const date = new Date(iso);
-  if (Number.isNaN(date.getTime())) return "Not set yet";
-  return date.toLocaleString("en-GB", {
-    day: "numeric",
-    month: "short",
-    hour: "2-digit",
-    minute: "2-digit",
-    timeZone: currentCampaign.timezone,
-  });
-}
+import { useQuestVisual } from "@/lib/quest/visual";
 
 /**
  * The tasks screen: the checklist, the entry decision and the rules.
@@ -35,6 +35,7 @@ function when(iso: string | null): string {
  */
 export default function CampaignScreen() {
   const colors = useThemeColors();
+  const v = useQuestVisual();
   const router = useRouter();
   const quest = useQuest();
   const [feedback, setFeedback] = useState<string | null>(null);
@@ -43,6 +44,10 @@ export default function CampaignScreen() {
   const participant = quest.participant;
   const signedIn = Boolean(participant);
   const entered = Boolean(participant?.enteredAt);
+
+  const rows = quest.tasks.map((task, index) => ({ task, index }));
+  const pending = rows.filter((row) => !isTaskDone(row.task, participant));
+  const finished = rows.filter((row) => isTaskDone(row.task, participant));
 
   const onShare = () => {
     if (!participant) return;
@@ -60,65 +65,97 @@ export default function CampaignScreen() {
 
   return (
     <QuestScreen title="Your entry" eyebrow={`${campaign.name} checklist`}>
-      <View className="gap-stack rounded-card bg-card p-inset">
+      <Surface className="gap-inset">
         <View className="flex-row items-center justify-between">
           <Pill
             label={entered ? "Entered" : quest.entryOpen ? "Not entered yet" : "Entry not open"}
             tone={entered ? "positive" : quest.entryOpen ? "accent" : "muted"}
+            dot
           />
-          <Text className="text-[13px] text-muted-foreground">
+          <Text className="text-[12px] font-bold uppercase tracking-[1.4px] text-muted-foreground">
             {quest.progress.done} of {quest.progress.total} required
           </Text>
         </View>
-        <ProgressBar value={quest.progress.done} total={quest.progress.total} />
 
-        {entered ? null : (
-          <View className="gap-item">
+        <View className="flex-row items-center gap-inset">
+          <ProgressRing
+            progress={quest.progress.total > 0 ? quest.progress.done / quest.progress.total : 0}
+            size={92}
+            label={`${quest.progress.done}/${quest.progress.total}`}
+            accessibilityLabel={`${quest.progress.done} of ${quest.progress.total} required steps done`}
+          />
+          <View className="min-w-0 flex-1">
+            <Text className="text-[18px] font-extrabold leading-[23px] tracking-[-0.4px] text-foreground">
+              {entered ? "Your entry is in" : "Entry needs every step below"}
+            </Text>
+            <Text className="mt-[4px] text-[13px] leading-[19px] text-muted-foreground">
+              {entered
+                ? "Payout details are collected after the draw, in a separate secure step; this app never stores them."
+                : "A required task blocks entry until it is submitted, and nothing is confirmed until the organizer reviews it."}
+            </Text>
+          </View>
+        </View>
+
+        <SegmentedRail done={quest.progress.done} total={quest.progress.total} />
+
+        {!entered && quest.blockers.length > 0 ? (
+          <View
+            className="gap-item rounded-control p-item"
+            style={{
+              backgroundColor: "rgba(185,140,255,0.08)",
+              borderWidth: StyleSheet.hairlineWidth,
+              borderColor: "rgba(185,140,255,0.24)",
+            }}
+          >
             {quest.blockers.map((blocker) => (
               <View key={blocker.label} className="flex-row items-start gap-stack">
                 <View className="pt-[7px]">
-                  <View className="h-[7px] w-[7px] rounded-full bg-primary/70" />
+                  <View
+                    style={{
+                      height: 6,
+                      width: 6,
+                      borderRadius: 3,
+                      backgroundColor: colors.primary,
+                    }}
+                  />
                 </View>
                 <View className="min-w-0 flex-1">
-                  <Text className="text-[15px] font-semibold text-foreground">{blocker.label}</Text>
-                  <Text className="text-[14px] leading-[20px] text-muted-foreground">
+                  <Text className="text-[14px] font-bold text-foreground">{blocker.label}</Text>
+                  <Text className="mt-[1px] text-[13px] leading-[19px] text-muted-foreground">
                     {blocker.detail}
                   </Text>
                 </View>
               </View>
             ))}
           </View>
-        )}
+        ) : null}
 
         {feedback ? (
-          <Text className="text-[14px] leading-[20px] text-primary">{feedback}</Text>
+          <Text className="text-[14px] leading-[20px] font-semibold text-primary">{feedback}</Text>
         ) : null}
 
         {!signedIn ? (
-          <Button className="mt-stack" onPress={() => router.navigate("/account")}>
-            Create your account
-          </Button>
+          <Button onPress={() => router.navigate("/account")}>Create your account</Button>
         ) : entered ? (
-          <View className="mt-stack flex-row items-center gap-stack">
+          <View className="flex-row items-center gap-stack">
             <SymbolView
-              {...symbolProps("checkmark.circle.fill")}
+              {...symbolProps("checkmark.seal.fill")}
               size={20}
-              tintColor={colors.primary}
+              tintColor={colors.gold}
             />
             <Text className="flex-1 text-[14px] leading-[20px] text-muted-foreground">
-              Your entry is in. Payout details are collected after the draw, in a separate secure
-              step; this app never stores them.
+              You are on the entry list for the draw.
             </Text>
           </View>
         ) : (
-          <Button className="mt-stack" onPress={onEnter}>
-            Enter the giveaway
+          <Button disabled={!quest.entryOpen} onPress={onEnter}>
+            {quest.entryOpen ? "Enter the giveaway" : "Entry is not open yet"}
           </Button>
         )}
-      </View>
+      </Surface>
 
       <Section
-        title="Tasks"
+        title="Left to do"
         note={
           campaign.tasks.some((task) => task.proof === "review")
             ? "A task marked done goes to the organizer for review. Nothing is confirmed until they approve it."
@@ -126,70 +163,129 @@ export default function CampaignScreen() {
         }
       >
         <View className="gap-item">
-          {quest.tasks.map((task) => (
-            <TaskRow
-              key={task.id}
-              task={task}
-              referrals={quest.referrals}
-              referralsRequired={campaign.referralsRequired}
-              signedIn={signedIn}
-              onSubmit={(taskId) => {
-                const result = quest.submitTask(taskId);
-                if (!result.ok) setFeedback(result.error);
-              }}
-              onWithdraw={quest.withdrawTask}
-            />
-          ))}
+          {pending.length === 0 ? (
+            <InfoCard>
+              <View className="flex-row items-center gap-stack">
+                <IconTile icon="checkmark.circle.fill" tone="violet" size={34} />
+                <Text className="flex-1 text-[15px] font-bold text-foreground">
+                  Nothing left to submit
+                </Text>
+              </View>
+              <Text className="text-[14px] leading-[20px] text-muted-foreground">
+                Every task here has been submitted. Anything marked in review is waiting on the
+                organizer.
+              </Text>
+            </InfoCard>
+          ) : (
+            pending.map((row) => (
+              <TaskRow
+                key={row.task.id}
+                task={row.task}
+                index={row.index}
+                referrals={quest.referrals}
+                referralsRequired={campaign.referralsRequired}
+                signedIn={signedIn}
+                onSubmit={(taskId) => {
+                  const result = quest.submitTask(taskId);
+                  if (!result.ok) setFeedback(result.error);
+                }}
+                onWithdraw={quest.withdrawTask}
+              />
+            ))
+          )}
         </View>
       </Section>
+
+      {finished.length > 0 ? (
+        <Section title="Done">
+          <View className="gap-item">
+            {finished.map((row) => (
+              <TaskRow
+                key={row.task.id}
+                task={row.task}
+                index={row.index}
+                referrals={quest.referrals}
+                referralsRequired={campaign.referralsRequired}
+                signedIn={signedIn}
+                onSubmit={(taskId) => {
+                  const result = quest.submitTask(taskId);
+                  if (!result.ok) setFeedback(result.error);
+                }}
+                onWithdraw={quest.withdrawTask}
+              />
+            ))}
+          </View>
+        </Section>
+      ) : null}
 
       <Section
         title="Your referral code"
         note="A referral only counts once a new person signs up and verifies their email. Until the campaign backend is connected this counter is local to your device and is not a verified referral; the invite link goes live with the backend, so share the code for now."
       >
-        <View className="gap-item rounded-card bg-card p-inset">
-          <Text className="text-[13px] font-semibold uppercase tracking-[1px] text-muted-foreground">
+        <Surface padded={false} className="p-inset gap-inset">
+          <LinearGradient
+            pointerEvents="none"
+            colors={[v.gold[0], v.gold[1], v.gold[2]]}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+            style={{ position: "absolute", top: 0, left: 0, right: 0, height: 3 }}
+          />
+          <Text className="text-[10px] font-bold uppercase tracking-[1.6px] text-muted-foreground">
             Your code
           </Text>
-          <Text className="text-[28px] font-bold tracking-[2px] text-foreground">
+          <Text className="text-[32px] font-extrabold leading-[38px] tracking-[4px] text-foreground">
             {participant ? participant.referralCode : "Sign in first"}
           </Text>
-          <View className="flex-row items-center gap-item">
-            <Button variant="tinted" className="flex-1" disabled={!participant} onPress={onShare}>
+          <Divider />
+          <View className="flex-row items-center justify-between gap-item">
+            <View className="min-w-0 flex-1">
+              <Text className="text-[13px] font-semibold text-foreground">
+                {quest.referrals} of {campaign.referralsRequired} counted
+              </Text>
+              <Text className="mt-[2px] text-[12px] text-muted-foreground">
+                Local to this device
+              </Text>
+            </View>
+            <Button
+              variant="tinted"
+              className="min-h-[40px] px-3"
+              disabled={!participant}
+              onPress={onShare}
+            >
               Share my code
             </Button>
-            <Text className="text-[13px] text-muted-foreground">
-              {quest.referrals}/{campaign.referralsRequired} counted
-            </Text>
           </View>
-        </View>
+        </Surface>
       </Section>
 
       <Section title="Rules">
         <InfoCard>
           <View className="gap-stack">
-            <Rule
+            <DetailRow
               label="Winners"
               value={`${campaign.winnersCount}, drawn at random from valid entries`}
             />
-            <Rule label="Entry fee" value={campaign.entryFeeNote} />
-            <Rule
+            <DetailRow label="Entry fee" value={campaign.entryFeeNote} />
+            <DetailRow
               label="Referrals"
               value={`${campaign.referralsRequired} new verified people through your link. Self-referrals and duplicates do not count.`}
             />
-            <Rule
+            <DetailRow
               label="Eligible countries"
-              value={campaign.countries.length > 0 ? campaign.countries.join(", ") : "Not set yet"}
+              value={
+                campaign.countries.length > 0 ? campaign.countries.join(", ") : "Not set yet"
+              }
             />
-            <Rule
+            <DetailRow
               label="Minimum age"
               value={campaign.minimumAge === null ? "Not set yet" : `${campaign.minimumAge}+`}
             />
-            <Rule label="Entry opens" value={when(campaign.opensAt)} />
-            <Rule label="Entry closes" value={when(campaign.closesAt)} />
-            <Rule label="Draw" value={when(campaign.drawAt)} />
-            <Rule label="Rules version" value={campaign.rulesVersion} />
+            <DetailRow label="Entry opens" value={campaignDateTime(campaign.opensAt)} />
+            <DetailRow label="Entry closes" value={campaignDateTime(campaign.closesAt)} />
+            <DetailRow label="Draw" value={campaignDateTime(campaign.drawAt)} />
+            <DetailRow label="Rules version" value={campaign.rulesVersion} />
           </View>
+          <Divider />
           <Text className="text-[14px] leading-[20px] text-muted-foreground">
             {campaign.referralDisclosure}
           </Text>
@@ -202,10 +298,17 @@ export default function CampaignScreen() {
           </Text>
         </InfoCard>
 
-        <View className="mt-item gap-item rounded-card bg-card p-inset">
-          <Text className="text-[15px] font-semibold text-foreground">
-            Accept the rules for {campaign.rulesVersion}
-          </Text>
+        <Surface tone="inset" className="gap-inset">
+          <View className="flex-row items-center gap-stack">
+            <IconTile
+              icon={participant?.rulesAccepted ? "checkmark.seal.fill" : "doc.text"}
+              tone={participant?.rulesAccepted ? "violet" : "plain"}
+              size={34}
+            />
+            <Text className="flex-1 text-[15px] font-bold text-foreground">
+              Accept the rules for {campaign.rulesVersion}
+            </Text>
+          </View>
           <Text className="text-[14px] leading-[20px] text-muted-foreground">
             {participant?.rulesAccepted
               ? `Accepted on ${new Date(participant.rulesAccepted.at).toLocaleDateString("en-GB")}. A new rules version asks again.`
@@ -216,20 +319,13 @@ export default function CampaignScreen() {
               Create your account
             </Button>
           ) : participant.rulesAccepted ? (
-            <View className="flex-row items-center gap-stack">
-              <SymbolView
-                {...symbolProps("checkmark.circle.fill")}
-                size={18}
-                tintColor={colors.primary}
-              />
-              <Text className="text-[14px] font-semibold text-primary">Rules accepted</Text>
-            </View>
+            <Text className="text-[14px] font-bold text-primary">Rules accepted</Text>
           ) : (
             <Button variant="tinted" onPress={() => quest.acceptRules()}>
               I accept these rules
             </Button>
           )}
-        </View>
+        </Surface>
       </Section>
 
       <Section title="After you win">
@@ -240,8 +336,8 @@ export default function CampaignScreen() {
           </Text>
           <View className="gap-[6px] rounded-control bg-secondary p-item">
             <View className="flex-row items-center gap-stack">
-              <SymbolView {...symbolProps("gift.fill")} size={18} tintColor={colors.primary} />
-              <Text className="text-[15px] font-semibold text-foreground">
+              <SymbolView {...symbolProps("gift.fill")} size={18} tintColor={colors.gold} />
+              <Text className="flex-1 text-[15px] font-bold text-foreground">
                 {futureEligibilityTask.title}
               </Text>
             </View>
@@ -249,7 +345,7 @@ export default function CampaignScreen() {
               {futureEligibilityTask.detail}
             </Text>
             <Pressable accessibilityRole="button" onPress={() => router.navigate("/account")}>
-              <Text className="text-[13px] font-semibold text-primary">
+              <Text className="text-[13px] font-bold text-primary">
                 Manage what shows on the winners board
               </Text>
             </Pressable>
@@ -257,16 +353,5 @@ export default function CampaignScreen() {
         </InfoCard>
       </Section>
     </QuestScreen>
-  );
-}
-
-function Rule({ label, value }: { label: string; value: string }) {
-  return (
-    <View className="flex-row items-start justify-between gap-item">
-      <Text className="text-[14px] text-muted-foreground">{label}</Text>
-      <Text className="max-w-[62%] text-right text-[14px] font-semibold text-foreground">
-        {value}
-      </Text>
-    </View>
   );
 }

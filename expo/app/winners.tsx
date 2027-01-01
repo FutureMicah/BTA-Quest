@@ -1,65 +1,89 @@
-import { View } from "react-native";
+import { StyleSheet, View } from "react-native";
 import { useRouter } from "expo-router";
-import { SymbolView } from "expo-symbols";
+import { LinearGradient } from "expo-linear-gradient";
 
-import { InfoCard, Section } from "@/components/quest/bits";
+import { DetailRow, Divider, IconTile, InfoCard, Pill, Section, Surface } from "@/components/quest/bits";
 import { QuestScreen } from "@/components/quest/screen";
 import { WinnerRow } from "@/components/quest/winner-card";
 import { Button } from "@/components/ui/Button";
 import { Text } from "@/components/ui/Text";
+import { currentCampaign } from "@/lib/quest/campaign";
+import { prizeLine } from "@/lib/quest/format";
 import { useQuest } from "@/lib/quest/state";
-import { symbolProps } from "@/lib/symbols";
-import { useThemeColors } from "@/lib/theme";
+import { useQuestVisual } from "@/lib/quest/visual";
 
 /**
  * The public winners board. It renders exactly what the backend returned and nothing else: no placeholder winner, no
  * "example" row, no name typed in by hand. A record only exists here after that winner opted in.
  */
 export default function PastWinnersScreen() {
-  const colors = useThemeColors();
+  const v = useQuestVisual();
   const router = useRouter();
   const { winners } = useQuest();
+  const campaign = currentCampaign;
 
   return (
     <QuestScreen title="Past winners" eyebrow="Consent only">
       {winners.length === 0 ? (
-        <View className="items-center gap-item pt-group">
-          <View className="mb-stack h-[72px] w-[72px] items-center justify-center rounded-full bg-secondary">
-            <SymbolView
-              {...symbolProps("trophy.fill")}
-              size={34}
-              tintColor={colors.primary}
-              accessibilityLabel="Trophy"
-            />
-          </View>
-          <Text className="text-center text-[22px] font-bold text-foreground">
+        <Surface tone="gold" className="items-center px-inset py-group" padded={false}>
+          <LinearGradient
+            pointerEvents="none"
+            colors={["rgba(246,196,88,0.20)", "rgba(246,196,88,0)"]}
+            start={{ x: 0.5, y: 0 }}
+            end={{ x: 0.5, y: 1 }}
+            style={{ position: "absolute", top: 0, left: 0, right: 0, height: 190 }}
+          />
+          <IconTile icon="trophy.fill" tone="gold" size={78} />
+          <Pill label="First campaign" tone="gold" dot />
+          <Text className="text-center text-[24px] font-extrabold leading-[29px] tracking-[-0.5px] text-foreground">
             No public winners yet
           </Text>
           <Text className="max-w-[300px] text-center text-[15px] leading-[22px] text-muted-foreground">
             Winners appear here after they choose to be listed. This is the first campaign, so the
             board starts empty.
           </Text>
-        </View>
+        </Surface>
       ) : (
-        <View className="rounded-card bg-card px-inset">
+        <Surface padded={false} className="px-inset">
+          <View className="flex-row items-center justify-between py-item">
+            <Text className="text-[12px] font-bold uppercase tracking-[1.6px] text-muted-foreground">
+              {winners.length === 1 ? "1 winner" : `${winners.length} winners`}
+            </Text>
+            <Text className="text-[12px] font-semibold text-muted-foreground">{campaign.name}</Text>
+          </View>
+          <Divider />
           {winners.map((winner, index) => (
-            <View key={winner.id} className={index === 0 ? undefined : "border-t border-border"}>
+            <View
+              key={winner.id}
+              style={
+                index === 0
+                  ? undefined
+                  : { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: v.card.line }
+              }
+            >
               <WinnerRow winner={winner} />
             </View>
           ))}
-        </View>
+        </Surface>
       )}
+
+      <Section title="What a win is">
+        <InfoCard>
+          <DetailRow label="Prize" value={prizeLine(campaign)} />
+          <DetailRow label="Winners" value={`${campaign.winnersCount} per campaign`} />
+          <Divider />
+          <Text className="text-[14px] leading-[20px] text-muted-foreground">
+            Winners are paid cash and buy and register their own prop account, so the account is
+            fully theirs. The app never holds a login for it.
+          </Text>
+        </InfoCard>
+      </Section>
 
       <Section title="What is public">
         <InfoCard>
           <View className="flex-row items-center gap-stack">
-            <SymbolView
-              {...symbolProps("lock.fill")}
-              size={18}
-              tintColor={colors.primary}
-              accessibilityLabel="Privacy"
-            />
-            <Text className="text-[15px] font-semibold text-foreground">
+            <IconTile icon="lock.fill" tone="violet" size={34} />
+            <Text className="flex-1 text-[15px] font-bold text-foreground">
               Only consented details are public
             </Text>
           </View>

@@ -22,6 +22,7 @@ export default {
         secondary: { DEFAULT: semantic("secondary"), foreground: semantic("secondary-foreground") },
         muted: { DEFAULT: semantic("muted"), foreground: semantic("muted-foreground") },
         destructive: { DEFAULT: semantic("destructive"), foreground: semantic("destructive-foreground") },
+        gold: { DEFAULT: semantic("gold"), foreground: semantic("gold-foreground") },
         border: semantic("border"),
         input: semantic("input"),
       },
@@ -29,10 +30,14 @@ export default {
       spacing: { inline: "4px", stack: "8px", item: "12px", inset: "16px", margin: "20px", group: "32px", pause: "48px", hero: "96px" },
       borderWidth: { hairline: hairlineWidth() },
       height: { hairline: hairlineWidth() },
+      // Every surface is curved; these are the only radii the app uses (mirrored in lib/radius.ts).
       borderRadius: {
         control: `${radius.control}px`,
+        field: `${radius.field}px`,
+        inset: `${radius.inset}px`,
         card: `${radius.card}px`,
         hero: `${radius.hero}px`,
+        pill: `${radius.pill}px`,
       },
     },
   },

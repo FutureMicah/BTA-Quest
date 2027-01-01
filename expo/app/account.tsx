@@ -1,16 +1,20 @@
 import { useState, type ReactNode } from "react";
-import { Switch, View } from "react-native";
+import { StyleSheet, Switch, View } from "react-native";
+import { useRouter } from "expo-router";
 import { SymbolView } from "expo-symbols";
+import { LinearGradient } from "expo-linear-gradient";
 
-import { InfoCard, Pill, Section } from "@/components/quest/bits";
+import { DetailRow, Divider, IconTile, InfoCard, Pill, Section, Surface } from "@/components/quest/bits";
 import { QuestScreen } from "@/components/quest/screen";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Text } from "@/components/ui/Text";
 import { currentCampaign } from "@/lib/quest/campaign";
+import { campaignDate, initials } from "@/lib/quest/format";
 import { useQuest } from "@/lib/quest/state";
 import { symbolProps } from "@/lib/symbols";
 import { useThemeColors } from "@/lib/theme";
+import { useQuestVisual } from "@/lib/quest/visual";
 
 /**
  * Account screen. Email and password are the credentials the campaign will use; until the backend that owns them is
@@ -19,6 +23,8 @@ import { useThemeColors } from "@/lib/theme";
  */
 export default function AccountScreen() {
   const colors = useThemeColors();
+  const v = useQuestVisual();
+  const router = useRouter();
   const quest = useQuest();
   const [mode, setMode] = useState<"signUp" | "signIn">("signUp");
   const [email, setEmail] = useState("");
@@ -42,35 +48,95 @@ export default function AccountScreen() {
   if (participant) {
     return (
       <QuestScreen title="Your account" eyebrow={currentCampaign.organizer}>
-        <View className="gap-stack rounded-card bg-card p-inset">
-          <View className="flex-row items-center justify-between">
-            <Text className="text-[19px] font-semibold text-foreground">
-              {participant.displayName}
-            </Text>
+        <Surface className="gap-inset">
+          <View className="flex-row items-center gap-inset">
+            <LinearGradient
+              colors={[v.violet[0], v.violet[1]]}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 1 }}
+              style={{
+                height: 58,
+                width: 58,
+                borderRadius: 29,
+                alignItems: "center",
+                justifyContent: "center",
+                overflow: "hidden",
+                borderWidth: StyleSheet.hairlineWidth,
+                borderColor: "rgba(255,255,255,0.35)",
+              }}
+            >
+              <View
+                pointerEvents="none"
+                style={{
+                  position: "absolute",
+                  top: -18,
+                  right: -18,
+                  height: 44,
+                  width: 44,
+                  borderRadius: 22,
+                  backgroundColor: "rgba(255,255,255,0.26)",
+                }}
+              />
+              <Text className="text-[20px] font-extrabold text-white">
+                {initials(participant.displayName)}
+              </Text>
+            </LinearGradient>
+            <View className="min-w-0 flex-1 gap-[2px]">
+              <Text className="text-[19px] font-extrabold tracking-[-0.3px] text-foreground" numberOfLines={1}>
+                {participant.displayName}
+              </Text>
+              <Text className="text-[13px] text-muted-foreground" numberOfLines={1}>
+                {participant.email}
+              </Text>
+            </View>
+          </View>
+
+          <View className="flex-row items-center gap-stack">
             <Pill
               label={participant.enteredAt ? "Entered" : "Not entered"}
               tone={participant.enteredAt ? "positive" : "muted"}
+              dot
+            />
+            <Pill
+              label={participant.rulesAccepted ? "Rules accepted" : "Rules pending"}
+              tone={participant.rulesAccepted ? "neutral" : "gold"}
+            />
+            {participant.referredByCode ? (
+              <Pill label={`via ${participant.referredByCode}`} tone="muted" />
+            ) : null}
+          </View>
+
+          <Divider />
+
+          <View className="gap-stack">
+            <DetailRow label="Referral code" value={participant.referralCode} />
+            <DetailRow
+              label="Referrals counted"
+              value={`${quest.referrals} of ${currentCampaign.referralsRequired}`}
+            />
+            <DetailRow
+              label="Rules accepted"
+              value={participant.rulesAccepted ? participant.rulesAccepted.version : "Not yet"}
+            />
+            <DetailRow
+              label="Joined"
+              value={participant.enteredAt ? campaignDate(participant.enteredAt) : "Not entered"}
             />
           </View>
-          <Text className="text-[15px] text-muted-foreground">{participant.email}</Text>
-          <View className="mt-stack flex-row items-center justify-between rounded-control bg-secondary px-item py-[10px]">
-            <Text className="text-[14px] font-semibold text-foreground">Referral code</Text>
-            <Text className="text-[14px] font-bold tracking-[1px] text-primary">
-              {participant.referralCode}
-            </Text>
-          </View>
-          <View className="flex-row items-center justify-between rounded-control bg-secondary px-item py-[10px]">
-            <Text className="text-[14px] font-semibold text-foreground">Referrals counted</Text>
-            <Text className="text-[14px] text-foreground">
-              {quest.referrals} of {currentCampaign.referralsRequired}
-            </Text>
-          </View>
+
           {participant.referredByCode ? (
-            <Text className="text-[13px] text-muted-foreground">
-              You joined through {participant.referredByCode}.
-            </Text>
+            <>
+              <Divider />
+              <Text className="text-[13px] text-muted-foreground">
+                You joined through {participant.referredByCode}.
+              </Text>
+            </>
           ) : null}
-        </View>
+        </Surface>
+
+        <Button variant="tinted" onPress={() => router.navigate("/campaign")}>
+          Open your checklist
+        </Button>
 
         <Section
           title="Email verification"
@@ -78,8 +144,8 @@ export default function AccountScreen() {
         >
           <InfoCard>
             <View className="flex-row items-center gap-stack">
-              <SymbolView {...symbolProps("envelope.fill")} size={18} tintColor={colors.primary} />
-              <Text className="text-[15px] font-semibold text-foreground">
+              <IconTile icon="envelope.fill" tone="violet" size={34} />
+              <Text className="flex-1 text-[15px] font-bold text-foreground">
                 {participant.email} is not verified yet
               </Text>
             </View>
@@ -91,14 +157,11 @@ export default function AccountScreen() {
         </Section>
 
         <Section title="Winners board">
-          <View className="gap-item rounded-card bg-card p-inset">
+          <Surface className="gap-inset">
             <View className="flex-row items-center justify-between gap-item">
-              <View className="min-w-0 flex-1">
-                <Text className="text-[15px] font-semibold text-foreground">Show me if I win</Text>
-                <Text className="mt-[2px] text-[14px] leading-[20px] text-muted-foreground">
-                  Lists only your chosen name, the campaign, the prize and the date. Never your
-                  email or payout details.
-                </Text>
+              <View className="flex-row items-center gap-stack">
+                <IconTile icon="rosette" tone="gold" size={34} />
+                <Text className="text-[15px] font-bold text-foreground">Show me if I win</Text>
               </View>
               <Switch
                 value={participant.consentToWinnersBoard}
@@ -108,16 +171,21 @@ export default function AccountScreen() {
                 accessibilityLabel="Show me on the winners board if I win"
               />
             </View>
+            <Text className="text-[14px] leading-[20px] text-muted-foreground">
+              Lists only your chosen name, the campaign, the prize and the date. Never your email or
+              payout details.
+            </Text>
+            <Divider />
             <Text className="text-[13px] text-muted-foreground">
               {participant.consentToWinnersBoard
                 ? "On. You can turn this off at any time and the board drops you."
                 : "Off. Winning does not depend on this setting either way."}
             </Text>
-          </View>
+          </Surface>
         </Section>
 
         <Section title="Rules">
-          <InfoCard>
+          <InfoCard tone="inset">
             <Text className="text-[14px] leading-[20px] text-muted-foreground">
               {participant.rulesAccepted
                 ? `Accepted version ${participant.rulesAccepted.version} on ${new Date(participant.rulesAccepted.at).toLocaleDateString("en-GB")}.`
@@ -138,7 +206,21 @@ export default function AccountScreen() {
       title={mode === "signUp" ? "Create your account" : "Sign in"}
       eyebrow="Email and password"
     >
-      <View className="gap-item rounded-card bg-card p-inset">
+      <Surface className="gap-inset">
+        <View className="flex-row items-center gap-stack">
+          <View
+            style={{
+              height: 5,
+              width: 5,
+              borderRadius: 3,
+              backgroundColor: colors.gold,
+            }}
+          />
+          <Text className="text-[10px] font-bold uppercase tracking-[1.4px] text-muted-foreground">
+            {mode === "signUp" ? "New account" : "Returning account"}
+          </Text>
+        </View>
+
         <Field label="Email">
           <Input
             value={email}
@@ -187,7 +269,7 @@ export default function AccountScreen() {
         ) : null}
 
         {error ? (
-          <Text className="text-[14px] leading-[20px] text-destructive">{error}</Text>
+          <Text className="text-[14px] leading-[20px] font-semibold text-destructive">{error}</Text>
         ) : null}
 
         <Button className="mt-stack" onPress={mode === "signUp" ? onCreate : onSignIn}>
@@ -197,17 +279,13 @@ export default function AccountScreen() {
         <Button variant="ghost" onPress={() => setMode(mode === "signUp" ? "signIn" : "signUp")}>
           {mode === "signUp" ? "I already have an account" : "Create a new account"}
         </Button>
-      </View>
+      </Surface>
 
       {quest.pendingReferralCode ? (
-        <InfoCard>
+        <InfoCard tone="gold">
           <View className="flex-row items-center gap-stack">
-            <SymbolView
-              {...symbolProps("person.badge.plus")}
-              size={18}
-              tintColor={colors.primary}
-            />
-            <Text className="text-[15px] font-semibold text-foreground">
+            <IconTile icon="person.badge.plus" tone="gold" size={34} />
+            <Text className="flex-1 text-[15px] font-bold text-foreground">
               Invited by {quest.pendingReferralCode}
             </Text>
           </View>
@@ -217,7 +295,11 @@ export default function AccountScreen() {
         </InfoCard>
       ) : null}
 
-      <InfoCard>
+      <InfoCard tone="inset">
+        <View className="flex-row items-center gap-stack">
+          <SymbolView {...symbolProps("iphone")} size={16} tintColor={colors.mutedForeground} />
+          <Text className="flex-1 text-[14px] font-bold text-foreground">Kept on this device</Text>
+        </View>
         <Text className="text-[14px] leading-[20px] text-muted-foreground">
           This build keeps your account on this device: the campaign backend that sends the
           verification email and owns the password is not connected yet. Your password is never
@@ -235,7 +317,7 @@ export default function AccountScreen() {
 function Field({ label, children }: { label: string; children: ReactNode }) {
   return (
     <View className="gap-stack">
-      <Text className="text-[13px] font-semibold uppercase tracking-[1px] text-muted-foreground">
+      <Text className="text-[10px] font-bold uppercase tracking-[1.4px] text-muted-foreground">
         {label}
       </Text>
       {children}
