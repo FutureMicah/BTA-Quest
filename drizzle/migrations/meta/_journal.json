@@ -8,6 +8,13 @@
       "when": 1798815961318,
       "tag": "0000_giveaway_backend",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1798912115510,
+      "tag": "0001_fix_referral_status",
+      "breakpoints": true
     }
   ]
 }
